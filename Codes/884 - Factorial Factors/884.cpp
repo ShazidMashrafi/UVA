@@ -15,44 +15,45 @@ using namespace std;
 #define  Dpos(n) fixed << setprecision(n)
 #define  yn(f)  f? cout<<"YES\n":cout<<"NO\n"
 #define  FAST  (ios_base::sync_with_stdio(false), cin.tie(nullptr));
-ll binpow(ll x,ll y,ll m=LLONG_MAX) {ll ans=1;x%=m;while(y){if(y&1)ans=(ans*x)%m;x=(x*x)%m;y>>=1;}return ans;}
+ll power(ll x,ll y,ll m=LLONG_MAX) {ll ans=1;x%=m;while(y){if(y&1)ans=(ans*x)%m;x=(x*x)%m;y>>=1;}return ans;}
 
+// Sieve sv; or Sieve sv(n);  ->  sv.primes, sv.spf, sv.factors(x)
 const int N = 1e6 + 10;
-int spf[N];
-vector<int> primes;
+int factors[N];
 
-void sieve() {
-    for (int i = 2; i < N; ++i) {
-        if (!spf[i]) {
-            spf[i] = i;
-            primes.push_back(i);
-        }
-        for (int p : primes) {
-            if (p > spf[i] || 1LL * i * p >= N) break;
-            spf[i * p] = p;
+struct Sieve {
+    vector<int> spf, primes;
+
+    Sieve(int n = 1e7 + 10) : spf(n, 0) {
+        for (int i = 2; i < n; ++i) {
+            if (!spf[i]) {
+                spf[i] = i;
+                primes.push_back(i);
+            }
+            for (int p : primes) {
+                if (p > spf[i] || 1LL * i * p >= n) break;
+                spf[i * p] = p;
+            }
         }
     }
-}
 
-int get_factors_count(int x) {
-    int ct = 0;
-    while (x > 1) {
-        ct++;
-        x /= spf[x];
+    vector<int> factors(int x) {
+        vector<int> res;
+        while (x > 1) {
+            res.push_back(spf[x]);
+            x /= spf[x];
+        }
+        return res;
     }
-    return ct;
-}
+};
 
 void solve()
 {
-    sieve();
+    Sieve sieve(N);
     vector<int>dp(N, 0), pref(N, 0);
     for(int i = 2; i < N; ++i) {
-        dp[i] = 1 + dp[i / spf[i]];
+        dp[i] = 1 + dp[i / sieve.spf[i]];
         pref[i] = pref[i - 1] + dp[i];
-    }
-    for(int i = 0; i < 20; ++i) {
-        dbg(i, pref[i]);
     }
 
     int n;
